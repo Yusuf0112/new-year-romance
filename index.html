@@ -1,18 +1,60 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090507">
+
   <title>New Year Romance</title>
+  <meta name="description" content="A romantic story about love, memories, and second chances.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
 
-  <main id="app">
-    <h1>New Year Romance</h1>
-    <p>A story of love, memories, and second chances.</p>
+<body>
+  <div class="background-glow"></div>
+  <div class="grain"></div>
+
+  <main id="app" class="app-shell">
+    <section id="boot-screen" class="boot-screen">
+      <div class="boot-content">
+        <p class="eyebrow">AN INTERACTIVE LOVE STORY</p>
+        <h1>New Year <span>Romance</span></h1>
+        <div class="loading-line">
+          <div class="loading-progress"></div>
+        </div>
+        <p id="boot-status">Preparing your story...</p>
+      </div>
+    </section>
+
+    <section id="home-screen" class="screen">
+      <div class="home-content">
+        <p class="eyebrow">A STORY OF LOVE & SECOND CHANCES</p>
+        <h1>New Year<br><span>Romance</span></h1>
+        <p class="home-description">
+          Some stories never really end.
+          Some feelings are waiting for midnight.
+        </p>
+        <p class="foundation-status">
+          <span class="status-dot"></span>
+          Game foundation initialized
+        </p>
+      </div>
+    </section>
+
+    <section id="error-screen" class="screen">
+      <div class="error-content">
+        <p class="eyebrow">SOMETHING WENT WRONG</p>
+        <h2>Unable to start the story.</h2>
+        <p id="error-message">Please refresh the page.</p>
+        <button id="reload-button" type="button">TRY AGAIN</button>
+      </div>
+    </section>
   </main>
 
   <script src="js/main.js"></script>
