@@ -5,6 +5,26 @@
   const Game = {
     selectedPov: null,
 
+    characters: {
+      yusuf: {
+        name: "Yusuf",
+        role: "HIS PERSPECTIVE",
+        age: "23",
+        quote: "I thought leaving was the kindest thing I could do. I never imagined it would become my biggest regret.",
+        description: "Four years ago, Yusuf walked away without an explanation. Family problems and an uncertain future forced him to make a decision he could never fully forgive himself for. Tonight, he sees Sall again. And all the words he buried begin to return.",
+        note: "HIS STORY — THE WEIGHT OF AN UNSAID GOODBYE"
+      },
+
+      sall: {
+        name: "Sall",
+        role: "HER PERSPECTIVE",
+        age: "22",
+        quote: "I learned how to live without him. But nobody taught me what to do when he came back.",
+        description: "For four years, Sall carried questions she never got to ask. She rebuilt her life, protected her heart, and learned to stand on her own. But tonight, an unexpected reunion brings back memories she thought she had left behind.",
+        note: "HER STORY — THE HEART THAT LEARNED TO WAIT"
+      }
+    },
+
     elements: {},
 
     init() {
@@ -12,33 +32,35 @@
       this.validateElements();
       this.createStars();
       this.bindEvents();
-
+      this.updateContinueButton();
       this.showScreen("home-screen");
 
-      console.log(
-        "%c NEW YEAR ROMANCE ",
-        "background:#35101e;color:#d8b477;padding:8px;font-weight:bold;"
-      );
-
-      console.log("Main menu initialized successfully.");
+      console.log("New Year Romance — Sprint 04 initialized.");
     },
 
     cacheElements() {
       const ids = [
         "home-screen",
         "pov-screen",
+        "intro-screen",
         "start-button",
-        "back-button",
+        "continue-button",
         "about-button",
         "about-modal",
         "close-about",
-        "sound-button",
-        "sound-icon",
         "stars",
-        "pov-feedback"
+        "pov-feedback",
+        "intro-eyebrow",
+        "intro-name",
+        "intro-role",
+        "intro-quote",
+        "intro-description",
+        "intro-age",
+        "intro-note",
+        "enter-story-button"
       ];
 
-      ids.forEach((id) => {
+      ids.forEach(id => {
         this.elements[id] = document.getElementById(id);
       });
     },
@@ -49,54 +71,50 @@
         .map(([id]) => id);
 
       if (missing.length) {
-        throw new Error(
-          "Missing HTML elements: " + missing.join(", ")
-        );
+        throw new Error("Missing HTML elements: " + missing.join(", "));
       }
     },
 
     bindEvents() {
-      this.elements["start-button"].addEventListener(
-        "click",
-        () => this.openPovSelection()
-      );
+      this.elements["start-button"].addEventListener("click", () => {
+        this.openPovSelection();
+      });
 
-      this.elements["back-button"].addEventListener(
-        "click",
-        () => this.showScreen("home-screen")
-      );
+      this.elements["continue-button"].addEventListener("click", () => {
+        this.continueStory();
+      });
 
-      this.elements["about-button"].addEventListener(
-        "click",
-        () => this.openAbout()
-      );
+      this.elements["about-button"].addEventListener("click", () => {
+        this.openAbout();
+      });
 
-      this.elements["close-about"].addEventListener(
-        "click",
-        () => this.closeAbout()
-      );
+      this.elements["close-about"].addEventListener("click", () => {
+        this.closeAbout();
+      });
 
-      this.elements["sound-button"].addEventListener(
-        "click",
-        () => this.toggleSound()
-      );
-
-      document.querySelectorAll("[data-pov]").forEach((button) => {
+      document.querySelectorAll("[data-back]").forEach(button => {
         button.addEventListener("click", () => {
-          this.selectPov(button.dataset.pov, button);
+          this.showScreen(button.dataset.back);
         });
       });
 
-      this.elements["about-modal"].addEventListener(
-        "click",
-        (event) => {
-          if (event.target === this.elements["about-modal"]) {
-            this.closeAbout();
-          }
-        }
-      );
+      document.querySelectorAll("[data-pov]").forEach(button => {
+        button.addEventListener("click", () => {
+          this.selectPov(button.dataset.pov);
+        });
+      });
 
-      document.addEventListener("keydown", (event) => {
+      this.elements["enter-story-button"].addEventListener("click", () => {
+        this.enterStory();
+      });
+
+      this.elements["about-modal"].addEventListener("click", event => {
+        if (event.target === this.elements["about-modal"]) {
+          this.closeAbout();
+        }
+      });
+
+      document.addEventListener("keydown", event => {
         if (event.key === "Escape") {
           this.closeAbout();
         }
@@ -104,7 +122,7 @@
     },
 
     showScreen(id) {
-      document.querySelectorAll(".screen").forEach((screen) => {
+      document.querySelectorAll(".screen").forEach(screen => {
         screen.classList.remove("active");
       });
 
@@ -118,35 +136,116 @@
     openPovSelection() {
       this.selectedPov = null;
 
-      document.querySelectorAll("[data-pov]").forEach((button) => {
-        button.classList.remove("selected");
-      });
-
       this.elements["pov-feedback"].textContent =
         "SELECT A CHARACTER TO EXPLORE THEIR STORY";
 
       this.showScreen("pov-screen");
     },
 
-    selectPov(pov, button) {
-      if (pov !== "yusuf" && pov !== "sall") {
+    selectPov(pov) {
+      const character = this.characters[pov];
+
+      if (!character) {
+        console.error("Unknown POV:", pov);
         return;
       }
 
       this.selectedPov = pov;
 
-      document.querySelectorAll("[data-pov]").forEach((card) => {
-        card.classList.remove("selected");
-      });
+      this.elements["intro-eyebrow"].textContent =
+        "YOUR STORY BEGINS";
 
-      button.classList.add("selected");
+      this.elements["intro-name"].textContent =
+        character.name;
 
-      const character = pov === "yusuf" ? "YUSUF" : "SALL";
+      this.elements["intro-role"].textContent =
+        character.role;
+
+      this.elements["intro-quote"].textContent =
+        '"' + character.quote + '"';
+
+      this.elements["intro-description"].textContent =
+        character.description;
+
+      this.elements["intro-age"].textContent =
+        character.age;
+
+      this.elements["intro-note"].textContent =
+        character.note;
 
       this.elements["pov-feedback"].textContent =
-        character + " SELECTED — STORY SYSTEM COMING IN SPRINT 04";
+        character.name.toUpperCase() + " SELECTED";
+
+      this.saveSelectedPov(pov);
+      this.showScreen("intro-screen");
 
       console.log("Selected POV:", pov);
+    },
+
+    saveSelectedPov(pov) {
+      try {
+        localStorage.setItem("nyr_selected_pov", pov);
+      } catch (error) {
+        console.warn("Could not save POV preference:", error);
+      }
+
+      this.updateContinueButton();
+    },
+
+    getSavedPov() {
+      try {
+        const pov = localStorage.getItem("nyr_selected_pov");
+
+        if (pov && this.characters[pov]) {
+          return pov;
+        }
+      } catch (error) {
+        console.warn("Could not read saved POV:", error);
+      }
+
+      return null;
+    },
+
+    updateContinueButton() {
+      const savedPov = this.getSavedPov();
+      const button = this.elements["continue-button"];
+
+      if (!button) return;
+
+      button.disabled = !savedPov;
+
+      const label = savedPov
+        ? "CONTINUE AS " + savedPov.toUpperCase()
+        : "CONTINUE STORY";
+
+      button.firstChild.textContent = label;
+    },
+
+    continueStory() {
+      const savedPov = this.getSavedPov();
+
+      if (!savedPov) {
+        this.openPovSelection();
+        return;
+      }
+
+      this.selectPov(savedPov);
+    },
+
+    enterStory() {
+      if (!this.selectedPov) {
+        this.elements["intro-note"].textContent =
+          "PLEASE SELECT A CHARACTER FIRST.";
+        return;
+      }
+
+      const character = this.characters[this.selectedPov];
+
+      this.elements["intro-note"].textContent =
+        character.name.toUpperCase() +
+        "'S STORY CHAPTER WILL BEGIN IN SPRINT 05.";
+
+      console.log("Ready to enter story:", this.selectedPov);
     },
 
     openAbout() {
@@ -157,25 +256,6 @@
     closeAbout() {
       this.elements["about-modal"].classList.remove("open");
       this.elements["about-modal"].setAttribute("aria-hidden", "true");
-    },
-
-    toggleSound() {
-      const icon = this.elements["sound-icon"];
-
-      const isOn = icon.textContent === "♫";
-
-      icon.textContent = isOn ? "×" : "♫";
-
-      this.elements["sound-button"].setAttribute(
-        "aria-label",
-        isOn ? "Sound off" : "Sound on"
-      );
-
-      console.log(
-        "Sound preference:",
-        isOn ? "off" : "on",
-        "(audio will be implemented in a later sprint)"
-      );
     },
 
     createStars() {
@@ -189,8 +269,7 @@
         star.style.left = Math.random() * 100 + "%";
         star.style.top = Math.random() * 100 + "%";
         star.style.animationDelay = Math.random() * 4 + "s";
-        star.style.animationDuration =
-          2 + Math.random() * 4 + "s";
+        star.style.animationDuration = 2 + Math.random() * 4 + "s";
 
         fragment.appendChild(star);
       }
@@ -209,38 +288,12 @@
       const app = document.getElementById("app");
 
       if (app) {
-        app.innerHTML = `
-          <section style="
-            min-height:100vh;
-            display:grid;
-            place-items:center;
-            padding:30px;
-            background:#090507;
-            color:#f5e8dc;
-            text-align:center;
-            font-family:Georgia,serif;
-          ">
-            <div>
-              <h1 style="color:#d8b477;">Something went wrong.</h1>
-              <p style="margin-top:15px;color:#b7a2a9;">
-                ${error.message}
-              </p>
-              <button
-                onclick="window.location.reload()"
-                style="
-                  margin-top:25px;
-                  padding:12px 25px;
-                  background:transparent;
-                  border:1px solid #d8b477;
-                  color:#d8b477;
-                  cursor:pointer;
-                "
-              >
-                TRY AGAIN
-              </button>
-            </div>
-          </section>
-        `;
+        const message = document.createElement("p");
+        message.textContent = error.message;
+        message.style.cssText =
+          "color:#f5e8dc;text-align:center;padding:40px;";
+
+        app.replaceChildren(message);
       }
     }
   }
