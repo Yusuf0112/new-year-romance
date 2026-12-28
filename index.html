@@ -11,50 +11,129 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Italianno&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-  <div class="background-glow"></div>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
   <div class="grain"></div>
+  <div class="stars" id="stars"></div>
 
-  <main id="app" class="app-shell">
-    <section id="boot-screen" class="boot-screen">
-      <div class="boot-content">
-        <p class="eyebrow">AN INTERACTIVE LOVE STORY</p>
-        <h1>New Year <span>Romance</span></h1>
-        <div class="loading-line">
-          <div class="loading-progress"></div>
+  <main id="app">
+
+    <!-- MAIN MENU -->
+    <section id="home-screen" class="screen active">
+      <header class="topbar">
+        <div class="brand">NY<span>R</span></div>
+        <div class="topbar-note">AN INTERACTIVE LOVE STORY</div>
+        <button class="sound-button" id="sound-button" type="button" aria-label="Toggle sound">
+          <span id="sound-icon">♫</span>
+        </button>
+      </header>
+
+      <div class="hero">
+        <div class="hero-decoration">
+          <span class="decoration-line"></span>
+          <span class="decoration-text">A NEW CHAPTER BEGINS</span>
+          <span class="decoration-line"></span>
         </div>
-        <p id="boot-status">Preparing your story...</p>
+
+        <p class="hero-kicker">SOME FEELINGS NEVER FADE</p>
+
+        <h1 class="game-title">
+          New Year
+          <span>Romance</span>
+        </h1>
+
+        <p class="hero-script">A story written in the stars.</p>
+
+        <p class="hero-description">
+          Four years apart. One unexpected reunion.
+          <br>
+          And a midnight that could change everything.
+        </p>
+
+        <div class="hero-actions">
+          <button id="start-button" class="primary-button" type="button">
+            <span>BEGIN YOUR STORY</span>
+            <span class="button-arrow">→</span>
+          </button>
+
+          <button id="continue-button" class="secondary-button" type="button" disabled>
+            CONTINUE STORY
+            <span class="coming-soon">COMING SOON</span>
+          </button>
+        </div>
+
+        <div class="hero-footer">
+          <span>YUSUF & SALL</span>
+          <span class="footer-divider">✦</span>
+          <span>DECEMBER 31</span>
+          <span class="footer-divider">✦</span>
+          <span>11:59 PM</span>
+        </div>
+      </div>
+
+      <footer class="bottom-bar">
+        <button id="about-button" type="button">ABOUT THE STORY</button>
+        <span>© NEW YEAR ROMANCE</span>
+      </footer>
+    </section>
+
+    <!-- POV PREVIEW -->
+    <section id="pov-screen" class="screen">
+      <div class="selection-content">
+        <button id="back-button" class="back-button" type="button">← BACK</button>
+
+        <p class="hero-kicker">TWO HEARTS. TWO STORIES.</p>
+        <h2 class="selection-title">Choose your <span>perspective.</span></h2>
+        <p class="selection-description">
+          The same night. Different memories.
+          Which heart will you follow?
+        </p>
+
+        <div class="pov-grid">
+          <button class="pov-card" data-pov="yusuf" type="button">
+            <span class="pov-number">01 / HIS STORY</span>
+            <span class="pov-name">Yusuf</span>
+            <span class="pov-quote">"Some goodbyes are harder than they seem."</span>
+            <span class="pov-enter">EXPLORE HIS STORY →</span>
+          </button>
+
+          <button class="pov-card" data-pov="sall" type="button">
+            <span class="pov-number">02 / HER STORY</span>
+            <span class="pov-name">Sall</span>
+            <span class="pov-quote">"I wonder if some promises are worth waiting for."</span>
+            <span class="pov-enter">EXPLORE HER STORY →</span>
+          </button>
+        </div>
+
+        <p id="pov-feedback" class="pov-feedback" aria-live="polite">
+          SELECT A CHARACTER TO EXPLORE THEIR STORY
+        </p>
       </div>
     </section>
 
-    <section id="home-screen" class="screen">
-      <div class="home-content">
-        <p class="eyebrow">A STORY OF LOVE & SECOND CHANCES</p>
-        <h1>New Year<br><span>Romance</span></h1>
-        <p class="home-description">
-          Some stories never really end.
-          Some feelings are waiting for midnight.
+    <!-- ABOUT -->
+    <div id="about-modal" class="modal" aria-hidden="true">
+      <div class="modal-card">
+        <button id="close-about" class="modal-close" type="button" aria-label="Close">×</button>
+        <p class="hero-kicker">THE STORY</p>
+        <h2>New Year <span>Romance</span></h2>
+        <p>
+          Four years ago, Yusuf left without saying goodbye.
+          Now, on New Year's Eve, fate brings him and Sall together again.
         </p>
-        <p class="foundation-status">
-          <span class="status-dot"></span>
-          Game foundation initialized
+        <p>
+          One night. Unfinished feelings. A chance to tell the truth.
         </p>
+        <p class="modal-signature">Some stories deserve another chance.</p>
       </div>
-    </section>
+    </div>
 
-    <section id="error-screen" class="screen">
-      <div class="error-content">
-        <p class="eyebrow">SOMETHING WENT WRONG</p>
-        <h2>Unable to start the story.</h2>
-        <p id="error-message">Please refresh the page.</p>
-        <button id="reload-button" type="button">TRY AGAIN</button>
-      </div>
-    </section>
   </main>
 
   <script src="js/main.js"></script>
