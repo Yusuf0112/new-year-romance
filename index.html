@@ -5,7 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090507">
-
   <title>New Year Romance</title>
   <meta name="description" content="A romantic story about love, memories, and second chances.">
 
@@ -15,7 +14,6 @@
 
   <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
   <div class="ambient ambient-one"></div>
   <div class="ambient ambient-two"></div>
@@ -23,15 +21,11 @@
   <div class="stars" id="stars"></div>
 
   <main id="app">
-
-    <!-- MAIN MENU -->
     <section id="home-screen" class="screen active">
       <header class="topbar">
         <div class="brand">NY<span>R</span></div>
         <div class="topbar-note">AN INTERACTIVE LOVE STORY</div>
-        <button class="sound-button" id="sound-button" type="button" aria-label="Toggle sound">
-          <span id="sound-icon">♫</span>
-        </button>
+        <button class="sound-button" id="sound-button" type="button" aria-label="Sound indicator">♫</button>
       </header>
 
       <div class="hero">
@@ -42,37 +36,27 @@
         </div>
 
         <p class="hero-kicker">SOME FEELINGS NEVER FADE</p>
-
-        <h1 class="game-title">
-          New Year
-          <span>Romance</span>
-        </h1>
-
+        <h1 class="game-title">New Year <span>Romance</span></h1>
         <p class="hero-script">A story written in the stars.</p>
 
         <p class="hero-description">
           Four years apart. One unexpected reunion.
-          <br>
-          And a midnight that could change everything.
+          <br>And a midnight that could change everything.
         </p>
 
         <div class="hero-actions">
           <button id="start-button" class="primary-button" type="button">
-            <span>BEGIN YOUR STORY</span>
-            <span class="button-arrow">→</span>
+            <span>BEGIN YOUR STORY</span><span class="button-arrow">→</span>
           </button>
-
-          <button id="continue-button" class="secondary-button" type="button" disabled>
+          <button id="continue-button" class="secondary-button" type="button">
             CONTINUE STORY
-            <span class="coming-soon">COMING SOON</span>
+            <span class="coming-soon">POV MEMORY ONLY</span>
           </button>
         </div>
 
         <div class="hero-footer">
-          <span>YUSUF & SALL</span>
-          <span class="footer-divider">✦</span>
-          <span>DECEMBER 31</span>
-          <span class="footer-divider">✦</span>
+          <span>YUSUF & SALL</span><span class="footer-divider">✦</span>
+          <span>DECEMBER 31</span><span class="footer-divider">✦</span>
           <span>11:59 PM</span>
         </div>
       </div>
@@ -83,10 +67,9 @@
       </footer>
     </section>
 
-    <!-- POV PREVIEW -->
     <section id="pov-screen" class="screen">
       <div class="selection-content">
-        <button id="back-button" class="back-button" type="button">← BACK</button>
+        <button class="back-button" data-back="home-screen" type="button">← BACK</button>
 
         <p class="hero-kicker">TWO HEARTS. TWO STORIES.</p>
         <h2 class="selection-title">Choose your <span>perspective.</span></h2>
@@ -110,30 +93,47 @@
             <span class="pov-enter">EXPLORE HER STORY →</span>
           </button>
         </div>
-
-        <p id="pov-feedback" class="pov-feedback" aria-live="polite">
-          SELECT A CHARACTER TO EXPLORE THEIR STORY
-        </p>
+        <p class="pov-feedback" id="pov-feedback" aria-live="polite">SELECT A CHARACTER</p>
       </div>
     </section>
 
-    <!-- ABOUT -->
+    <section id="intro-screen" class="screen">
+      <div class="intro-content">
+        <button class="back-button" data-back="pov-screen" type="button">← CHOOSE ANOTHER POV</button>
+
+        <p class="hero-kicker" id="intro-eyebrow">YOUR STORY BEGINS</p>
+        <h2 class="intro-name" id="intro-name">Yusuf</h2>
+        <p class="intro-role" id="intro-role">HIS PERSPECTIVE</p>
+
+        <div class="intro-divider"><span>✦</span></div>
+
+        <p class="intro-quote" id="intro-quote"></p>
+        <p class="intro-description" id="intro-description"></p>
+
+        <div class="intro-details">
+          <div><span>AGE</span><strong id="intro-age">23</strong></div>
+          <div><span>SETTING</span><strong>NEW YEAR'S EVE</strong></div>
+          <div><span>TIME</span><strong>11:59 PM</strong></div>
+        </div>
+
+        <button id="enter-story-button" class="primary-button intro-button" type="button">
+          <span>ENTER THIS STORY</span><span class="button-arrow">→</span>
+        </button>
+
+        <p class="intro-note" id="intro-note" aria-live="polite"></p>
+      </div>
+    </section>
+
     <div id="about-modal" class="modal" aria-hidden="true">
       <div class="modal-card">
         <button id="close-about" class="modal-close" type="button" aria-label="Close">×</button>
         <p class="hero-kicker">THE STORY</p>
         <h2>New Year <span>Romance</span></h2>
-        <p>
-          Four years ago, Yusuf left without saying goodbye.
-          Now, on New Year's Eve, fate brings him and Sall together again.
-        </p>
-        <p>
-          One night. Unfinished feelings. A chance to tell the truth.
-        </p>
+        <p>Four years ago, Yusuf left without saying goodbye. Now, on New Year's Eve, fate brings him and Sall together again.</p>
+        <p>One night. Unfinished feelings. A chance to tell the truth.</p>
         <p class="modal-signature">Some stories deserve another chance.</p>
       </div>
     </div>
-
   </main>
 
   <script src="js/main.js"></script>
