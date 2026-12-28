@@ -2,29 +2,185 @@
 "use strict";
 
 (() => {
-  const Game = {
-    selectedPov: null,
+  const STORAGE_PREFIX = "nyr_save_";
+  const POV_KEY = "nyr_selected_pov";
 
-    characters: {
-      yusuf: {
-        name: "Yusuf",
-        role: "HIS PERSPECTIVE",
-        age: "23",
-        quote: "I thought leaving was the kindest thing I could do. I never imagined it would become my biggest regret.",
-        description: "Four years ago, Yusuf walked away without an explanation. Family problems and an uncertain future forced him to make a decision he could never fully forgive himself for. Tonight, he sees Sall again. And all the words he buried begin to return.",
-        note: "HIS STORY — THE WEIGHT OF AN UNSAID GOODBYE"
-      },
+  const INITIAL_STATS = {
+    trust: 50,
+    honesty: 50,
+    affection: 50
+  };
 
-      sall: {
-        name: "Sall",
-        role: "HER PERSPECTIVE",
-        age: "22",
-        quote: "I learned how to live without him. But nobody taught me what to do when he came back.",
-        description: "For four years, Sall carried questions she never got to ask. She rebuilt her life, protected her heart, and learned to stand on her own. But tonight, an unexpected reunion brings back memories she thought she had left behind.",
-        note: "HER STORY — THE HEART THAT LEARNED TO WAIT"
-      }
+  const STORY = {
+    yusuf: {
+      name: "Yusuf",
+      scenes: [
+        {
+          title: "The Night We Meet Again",
+          location: "THE TOWN SQUARE",
+          time: "DECEMBER 31 · 11:30 PM",
+          speaker: "Yusuf",
+          dialogue: "Four years. And somehow, this town still remembers her.",
+          narration: "The town square glows beneath hundreds of golden lights. Music drifts through the cold December air. Yusuf stands near the old clock tower, holding a paper cup of hot chocolate.\n\nHis train ticket is folded inside his coat. Departure: 06:00 AM.\n\nHe told himself this was just another visit. But he knows he is waiting for someone.",
+          choices: [
+            {
+              text: "Look for Sall among the crowd.",
+              effects: { trust: 2, affection: 3 },
+              flag: "searched_for_sall"
+            },
+            {
+              text: "Stay near the clock tower and gather your thoughts.",
+              effects: { honesty: 2, trust: 1 },
+              flag: "waited_at_clock"
+            }
+          ]
+        },
+        {
+          title: "A Familiar Voice",
+          location: "THE HOT CHOCOLATE STALL",
+          time: "DECEMBER 31 · 11:40 PM",
+          speaker: "Sall",
+          dialogue: "Yusuf? Is that really you?",
+          narration: "He turns around.\n\nThere she is. Sall. The same familiar eyes, the same gentle voice. Yet something has changed. Four years of silence stand between them.\n\nFor a moment, Yusuf forgets every sentence he had prepared.",
+          choices: [
+            {
+              text: "“I didn't think I'd see you tonight. You look beautiful.”",
+              effects: { affection: 4, trust: 2 },
+              flag: "warm_reunion"
+            },
+            {
+              text: "“Hi, Sall. I know I owe you a lot of explanations.”",
+              effects: { honesty: 5, trust: 3 },
+              flag: "acknowledged_past"
+            },
+            {
+              text: "“How have you been?”",
+              effects: { trust: 1, affection: 1 },
+              flag: "cautious_reunion"
+            }
+          ]
+        },
+        {
+          title: "The Song We Shared",
+          location: "THE OLD PARK",
+          time: "DECEMBER 31 · 11:50 PM",
+          speaker: "Yusuf",
+          dialogue: "I still remember the song you used to play.",
+          narration: "A piano melody floats from a small gathering nearby. Yusuf recognizes it immediately. It is the song Sall used to play whenever the two of them stayed late together.\n\nHe looks at her. There are things he should have said four years ago. And perhaps tonight is his last chance to say them.",
+          choices: [
+            {
+              text: "“I owe you the truth about why I left.”",
+              effects: { honesty: 7, trust: 5 },
+              flag: "ready_to_tell_truth"
+            },
+            {
+              text: "“I wish I had been brave enough to say goodbye.”",
+              effects: { affection: 4, honesty: 3 },
+              flag: "regretted_goodbye"
+            },
+            {
+              text: "“Can we just enjoy this moment first?”",
+              effects: { affection: 2, trust: -1 },
+              flag: "delayed_explanation"
+            }
+          ]
+        }
+      ]
     },
 
+    sall: {
+      name: "Sall",
+      scenes: [
+        {
+          title: "A Familiar December",
+          location: "THE TOWN SQUARE",
+          time: "DECEMBER 31 · 11:30 PM",
+          speaker: "Sall",
+          dialogue: "I thought this year would feel different. I didn't expect him to be here.",
+          narration: "Golden lights decorate the town square. People laugh, couples take photographs, and the countdown preparations are almost complete.\n\nSall holds a warm cup of hot chocolate. She has spent four years learning how to live without someone who once meant everything to her.\n\nTonight, she is trying not to remember.",
+          choices: [
+            {
+              text: "Walk toward the old clock tower.",
+              effects: { affection: 2, trust: 1 },
+              flag: "approached_clock"
+            },
+            {
+              text: "Stay near the hot chocolate stall.",
+              effects: { trust: 2, honesty: 1 },
+              flag: "stayed_at_stall"
+            }
+          ]
+        },
+        {
+          title: "The Boy Who Left",
+          location: "THE HOT CHOCOLATE STALL",
+          time: "DECEMBER 31 · 11:40 PM",
+          speaker: "Sall",
+          dialogue: "Yusuf? Is that really you?",
+          narration: "He turns around. For a second, Sall forgets how to breathe.\n\nIt is Yusuf. The person who disappeared four years ago without a proper goodbye.\n\nShe remembers the promises, the unanswered questions, and the nights she spent wondering what went wrong.",
+          choices: [
+            {
+              text: "“I never thought I'd see you again.”",
+              effects: { honesty: 3, affection: 3 },
+              flag: "admitted_surprise"
+            },
+            {
+              text: "“You look exactly the same.”",
+              effects: { affection: 2, trust: 1 },
+              flag: "hid_emotions"
+            },
+            {
+              text: "“Why are you here, Yusuf?”",
+              effects: { honesty: 5, trust: 2 },
+              flag: "asked_directly"
+            }
+          ]
+        },
+        {
+          title: "An Unfinished Melody",
+          location: "THE OLD PARK",
+          time: "DECEMBER 31 · 11:50 PM",
+          speaker: "Sall",
+          dialogue: "Do you remember this song?",
+          narration: "A familiar piano melody drifts through the park. It is the same song Sall used to play for Yusuf.\n\nShe wonders if he remembers the small things. The promises they made. The future they once imagined.\n\nBut more than anything, she wants to know why he left.",
+          choices: [
+            {
+              text: "“I want to know why you left.”",
+              effects: { honesty: 7, trust: 4 },
+              flag: "asked_for_truth"
+            },
+            {
+              text: "“I missed having someone who understood this song.”",
+              effects: { affection: 5, trust: 2 },
+              flag: "shared_memory"
+            },
+            {
+              text: "“Let's not pretend nothing happened.”",
+              effects: { honesty: 5, trust: 5 },
+              flag: "set_boundary"
+            }
+          ]
+        }
+      ]
+    }
+  };
+
+  const CHARACTERS = {
+    yusuf: {
+      role: "HIS PERSPECTIVE",
+      quote: "I thought leaving was the kindest thing I could do. I never imagined it would become my biggest regret.",
+      description: "Four years ago, Yusuf walked away without an explanation. Family problems and an uncertain future forced him to make a decision he could never fully forgive himself for."
+    },
+    sall: {
+      role: "HER PERSPECTIVE",
+      quote: "I learned how to live without him. But nobody taught me what to do when he came back.",
+      description: "For four years, Sall carried questions she never got to ask. She rebuilt her life, protected her heart, and learned to stand on her own."
+    }
+  };
+
+  const Game = {
+    selectedPov: null,
+    currentSave: null,
     elements: {},
 
     init() {
@@ -35,7 +191,7 @@
       this.updateContinueButton();
       this.showScreen("home-screen");
 
-      console.log("New Year Romance — Sprint 04 initialized.");
+      console.log("New Year Romance — Sprint 05 Story Engine ready.");
     },
 
     cacheElements() {
@@ -43,21 +199,36 @@
         "home-screen",
         "pov-screen",
         "intro-screen",
+        "story-screen",
         "start-button",
         "continue-button",
         "about-button",
         "about-modal",
         "close-about",
         "stars",
-        "pov-feedback",
-        "intro-eyebrow",
         "intro-name",
         "intro-role",
         "intro-quote",
         "intro-description",
-        "intro-age",
-        "intro-note",
-        "enter-story-button"
+        "enter-story-button",
+        "story-menu-button",
+        "story-chapter",
+        "story-pov",
+        "story-location",
+        "scene-time",
+        "scene-title",
+        "speaker-name",
+        "dialogue-text",
+        "narration-text",
+        "choice-area",
+        "story-feedback",
+        "trust-value",
+        "honesty-value",
+        "affection-value",
+        "trust-bar",
+        "honesty-bar",
+        "affection-bar",
+        "save-indicator"
       ];
 
       ids.forEach(id => {
@@ -77,7 +248,7 @@
 
     bindEvents() {
       this.elements["start-button"].addEventListener("click", () => {
-        this.openPovSelection();
+        this.showScreen("pov-screen");
       });
 
       this.elements["continue-button"].addEventListener("click", () => {
@@ -90,6 +261,10 @@
 
       this.elements["close-about"].addEventListener("click", () => {
         this.closeAbout();
+      });
+
+      this.elements["story-menu-button"].addEventListener("click", () => {
+        this.showScreen("home-screen");
       });
 
       document.querySelectorAll("[data-back]").forEach(button => {
@@ -105,7 +280,7 @@
       });
 
       this.elements["enter-story-button"].addEventListener("click", () => {
-        this.enterStory();
+        this.startStory();
       });
 
       this.elements["about-modal"].addEventListener("click", event => {
@@ -133,30 +308,115 @@
       }
     },
 
-    openPovSelection() {
-      this.selectedPov = null;
+    storageKey(pov) {
+      return STORAGE_PREFIX + pov;
+    },
 
-      this.elements["pov-feedback"].textContent =
-        "SELECT A CHARACTER TO EXPLORE THEIR STORY";
+    createNewSave(pov) {
+      return {
+        pov,
+        index: 0,
+        stats: { ...INITIAL_STATS },
+        flags: [],
+        completed: false,
+        updatedAt: Date.now()
+      };
+    },
 
-      this.showScreen("pov-screen");
+    loadSave(pov) {
+      try {
+        const raw = localStorage.getItem(this.storageKey(pov));
+
+        if (!raw) {
+          return this.createNewSave(pov);
+        }
+
+        const save = JSON.parse(raw);
+
+        if (
+          !save ||
+          save.pov !== pov ||
+          !Number.isInteger(save.index) ||
+          save.index < 0 ||
+          !save.stats ||
+          !Array.isArray(save.flags)
+        ) {
+          return this.createNewSave(pov);
+        }
+
+        return {
+          ...this.createNewSave(pov),
+          ...save,
+          stats: {
+            ...INITIAL_STATS,
+            ...save.stats
+          }
+        };
+      } catch (error) {
+        console.warn("Save could not be loaded:", error);
+        return this.createNewSave(pov);
+      }
+    },
+
+    saveGame() {
+      if (!this.currentSave) return;
+
+      this.currentSave.updatedAt = Date.now();
+
+      try {
+        localStorage.setItem(
+          this.storageKey(this.currentSave.pov),
+          JSON.stringify(this.currentSave)
+        );
+
+        localStorage.setItem(POV_KEY, this.currentSave.pov);
+
+        this.elements["save-indicator"].textContent =
+          "✓ PROGRESS SAVED LOCALLY";
+      } catch (error) {
+        console.error("Save failed:", error);
+
+        this.elements["save-indicator"].textContent =
+          "SAVE UNAVAILABLE — CHECK BROWSER STORAGE";
+      }
+
+      this.updateContinueButton();
+    },
+
+    getSavedPov() {
+      try {
+        const pov = localStorage.getItem(POV_KEY);
+
+        if (pov && STORY[pov]) return pov;
+      } catch (error) {
+        console.warn("Could not read last POV:", error);
+      }
+
+      return null;
+    },
+
+    updateContinueButton() {
+      const pov = this.getSavedPov();
+      const button = this.elements["continue-button"];
+
+      if (!button) return;
+
+      button.disabled = !pov;
+
+      button.textContent = pov
+        ? "CONTINUE AS " + pov.toUpperCase()
+        : "CONTINUE STORY";
     },
 
     selectPov(pov) {
-      const character = this.characters[pov];
-
-      if (!character) {
-        console.error("Unknown POV:", pov);
-        return;
-      }
+      if (!CHARACTERS[pov]) return;
 
       this.selectedPov = pov;
 
-      this.elements["intro-eyebrow"].textContent =
-        "YOUR STORY BEGINS";
+      const character = CHARACTERS[pov];
 
       this.elements["intro-name"].textContent =
-        character.name;
+        STORY[pov].name;
 
       this.elements["intro-role"].textContent =
         character.role;
@@ -167,85 +427,220 @@
       this.elements["intro-description"].textContent =
         character.description;
 
-      this.elements["intro-age"].textContent =
-        character.age;
-
-      this.elements["intro-note"].textContent =
-        character.note;
-
-      this.elements["pov-feedback"].textContent =
-        character.name.toUpperCase() + " SELECTED";
-
-      this.saveSelectedPov(pov);
       this.showScreen("intro-screen");
-
-      console.log("Selected POV:", pov);
     },
 
-    saveSelectedPov(pov) {
-      try {
-        localStorage.setItem("nyr_selected_pov", pov);
-      } catch (error) {
-        console.warn("Could not save POV preference:", error);
+    startStory() {
+      if (!this.selectedPov) return;
+
+      this.currentSave = this.loadSave(this.selectedPov);
+
+      if (this.currentSave.completed) {
+        this.renderComplete();
+      } else {
+        this.renderScene();
       }
 
-      this.updateContinueButton();
-    },
-
-    getSavedPov() {
-      try {
-        const pov = localStorage.getItem("nyr_selected_pov");
-
-        if (pov && this.characters[pov]) {
-          return pov;
-        }
-      } catch (error) {
-        console.warn("Could not read saved POV:", error);
-      }
-
-      return null;
-    },
-
-    updateContinueButton() {
-      const savedPov = this.getSavedPov();
-      const button = this.elements["continue-button"];
-
-      if (!button) return;
-
-      button.disabled = !savedPov;
-
-      const label = savedPov
-        ? "CONTINUE AS " + savedPov.toUpperCase()
-        : "CONTINUE STORY";
-
-      button.firstChild.textContent = label;
+      this.showScreen("story-screen");
     },
 
     continueStory() {
-      const savedPov = this.getSavedPov();
+      const pov = this.getSavedPov();
 
-      if (!savedPov) {
-        this.openPovSelection();
+      if (!pov) {
+        this.showScreen("pov-screen");
         return;
       }
 
-      this.selectPov(savedPov);
+      this.selectedPov = pov;
+      this.currentSave = this.loadSave(pov);
+
+      if (this.currentSave.completed) {
+        this.renderComplete();
+      } else {
+        this.renderScene();
+      }
+
+      this.showScreen("story-screen");
     },
 
-    enterStory() {
-      if (!this.selectedPov) {
-        this.elements["intro-note"].textContent =
-          "PLEASE SELECT A CHARACTER FIRST.";
+    renderScene() {
+      const save = this.currentSave;
+      const story = STORY[save.pov];
+
+      if (!story) return;
+
+      if (save.index >= story.scenes.length) {
+        save.completed = true;
+        this.saveGame();
+        this.renderComplete();
         return;
       }
 
-      const character = this.characters[this.selectedPov];
+      const scene = story.scenes[save.index];
 
-      this.elements["intro-note"].textContent =
-        character.name.toUpperCase() +
-        "'S STORY CHAPTER WILL BEGIN IN SPRINT 05.";
+      this.elements["story-chapter"].textContent =
+        "CHAPTER " + String(save.index + 1).padStart(2, "0");
 
-      console.log("Ready to enter story:", this.selectedPov);
+      this.elements["story-pov"].textContent =
+        story.name.toUpperCase() + "'S STORY";
+
+      this.elements["story-location"].textContent =
+        scene.location;
+
+      this.elements["scene-time"].textContent =
+        scene.time;
+
+      this.elements["scene-title"].textContent =
+        scene.title;
+
+      this.elements["speaker-name"].textContent =
+        scene.speaker;
+
+      this.elements["dialogue-text"].textContent =
+        '"' + scene.dialogue + '"';
+
+      this.elements["narration-text"].textContent =
+        scene.narration;
+
+      this.elements["story-feedback"].textContent = "";
+
+      this.renderChoices(scene.choices);
+      this.updateStats();
+      this.saveGame();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    renderChoices(choices) {
+      const area = this.elements["choice-area"];
+      area.replaceChildren();
+
+      choices.forEach((choice, index) => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "choice-button";
+        button.textContent =
+          String(index + 1).padStart(2, "0") + "  " + choice.text;
+
+        button.addEventListener("click", () => {
+          this.choose(choice, area);
+        });
+
+        area.appendChild(button);
+      });
+    },
+
+    choose(choice, area) {
+      if (!this.currentSave) return;
+
+      const save = this.currentSave;
+
+      area.querySelectorAll("button").forEach(button => {
+        button.disabled = true;
+      });
+
+      Object.entries(choice.effects).forEach(([key, amount]) => {
+        if (Object.prototype.hasOwnProperty.call(save.stats, key)) {
+          save.stats[key] = Math.max(
+            0,
+            Math.min(100, save.stats[key] + amount)
+          );
+        }
+      });
+
+      if (choice.flag && !save.flags.includes(choice.flag)) {
+        save.flags.push(choice.flag);
+      }
+
+      save.index += 1;
+
+      this.saveGame();
+      this.updateStats();
+
+      const totalScenes = STORY[save.pov].scenes.length;
+
+      if (save.index >= totalScenes) {
+        save.completed = true;
+        this.saveGame();
+        this.renderComplete();
+      } else {
+        this.renderScene();
+      }
+    },
+
+    updateStats() {
+      if (!this.currentSave) return;
+
+      const stats = this.currentSave.stats;
+
+      ["trust", "honesty", "affection"].forEach(key => {
+        const value = Math.max(0, Math.min(100, stats[key]));
+
+        this.elements[key + "-value"].textContent = value;
+        this.elements[key + "-bar"].style.width = value + "%";
+      });
+    },
+
+    renderComplete() {
+      const save = this.currentSave;
+      const name = STORY[save.pov].name;
+
+      this.elements["story-chapter"].textContent = "CHAPTER COMPLETE";
+      this.elements["story-pov"].textContent =
+        name.toUpperCase() + "'S STORY";
+
+      this.elements["story-location"].textContent =
+        "END OF OPENING CHAPTER";
+
+      this.elements["scene-time"].textContent =
+        "DECEMBER 31 · 11:50 PM";
+
+      this.elements["scene-title"].textContent =
+        "The Night Is Still Young";
+
+      this.elements["speaker-name"].textContent =
+        name;
+
+      this.elements["dialogue-text"].textContent =
+        '"Maybe this time, things will be different."';
+
+      this.elements["narration-text"].textContent =
+        "The night is not over. The truth has not yet been told. But something has changed.\n\nThree moments, a few difficult choices, and a past that refuses to stay silent. The story of " +
+        name +
+        " and Sall continues in the next chapter.";
+
+      const area = this.elements["choice-area"];
+      area.replaceChildren();
+
+      const replay = document.createElement("button");
+      replay.type = "button";
+      replay.className = "choice-button";
+      replay.textContent = "↻  REPLAY THIS CHAPTER";
+
+      replay.addEventListener("click", () => {
+        this.currentSave = this.createNewSave(save.pov);
+        this.saveGame();
+        this.renderScene();
+      });
+
+      const menu = document.createElement("button");
+      menu.type = "button";
+      menu.className = "choice-button";
+      menu.textContent = "←  RETURN TO MAIN MENU";
+
+      menu.addEventListener("click", () => {
+        this.showScreen("home-screen");
+      });
+
+      area.append(replay, menu);
+
+      this.elements["story-feedback"].textContent =
+        "OPENING CHAPTER COMPLETE — YOUR CHOICES HAVE BEEN SAVED";
+
+      this.updateStats();
+      this.saveGame();
     },
 
     openAbout() {
@@ -289,7 +684,9 @@
 
       if (app) {
         const message = document.createElement("p");
-        message.textContent = error.message;
+        message.textContent =
+          "Game error: " + error.message;
+
         message.style.cssText =
           "color:#f5e8dc;text-align:center;padding:40px;";
 
