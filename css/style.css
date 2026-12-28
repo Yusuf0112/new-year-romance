@@ -1,0 +1,32 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #090507;
+  color: #f5e8dc;
+  font-family: Georgia, serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+#app {
+  padding: 30px;
+}
+
+h1 {
+  color: #d8b477;
+  font-size: clamp(2rem, 7vw, 4rem);
+  letter-spacing: 3px;
+  margin-bottom: 16px;
+}
+
+p {
+  color: #c5aeb5;
+  font-size: 1rem;
+}
