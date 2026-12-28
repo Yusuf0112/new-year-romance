@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090507">
   <title>New Year Romance</title>
-  <meta name="description" content="A romantic story about love, memories, and second chances.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,11 +20,13 @@
   <div class="stars" id="stars"></div>
 
   <main id="app">
+
+    <!-- HOME -->
     <section id="home-screen" class="screen active">
       <header class="topbar">
         <div class="brand">NY<span>R</span></div>
         <div class="topbar-note">AN INTERACTIVE LOVE STORY</div>
-        <button class="sound-button" id="sound-button" type="button" aria-label="Sound indicator">♫</button>
+        <button class="sound-button" id="sound-button" type="button">♫</button>
       </header>
 
       <div class="hero">
@@ -34,30 +35,24 @@
           <span class="decoration-text">A NEW CHAPTER BEGINS</span>
           <span class="decoration-line"></span>
         </div>
-
         <p class="hero-kicker">SOME FEELINGS NEVER FADE</p>
         <h1 class="game-title">New Year <span>Romance</span></h1>
         <p class="hero-script">A story written in the stars.</p>
-
         <p class="hero-description">
           Four years apart. One unexpected reunion.
           <br>And a midnight that could change everything.
         </p>
-
         <div class="hero-actions">
           <button id="start-button" class="primary-button" type="button">
-            <span>BEGIN YOUR STORY</span><span class="button-arrow">→</span>
+            <span>BEGIN YOUR STORY</span><span>→</span>
           </button>
           <button id="continue-button" class="secondary-button" type="button">
             CONTINUE STORY
-            <span class="coming-soon">POV MEMORY ONLY</span>
           </button>
         </div>
-
         <div class="hero-footer">
-          <span>YUSUF & SALL</span><span class="footer-divider">✦</span>
-          <span>DECEMBER 31</span><span class="footer-divider">✦</span>
-          <span>11:59 PM</span>
+          <span>YUSUF & SALL</span><span>✦</span>
+          <span>DECEMBER 31</span><span>✦</span><span>11:59 PM</span>
         </div>
       </div>
 
@@ -67,10 +62,10 @@
       </footer>
     </section>
 
+    <!-- POV -->
     <section id="pov-screen" class="screen">
       <div class="selection-content">
         <button class="back-button" data-back="home-screen" type="button">← BACK</button>
-
         <p class="hero-kicker">TWO HEARTS. TWO STORIES.</p>
         <h2 class="selection-title">Choose your <span>perspective.</span></h2>
         <p class="selection-description">
@@ -93,40 +88,78 @@
             <span class="pov-enter">EXPLORE HER STORY →</span>
           </button>
         </div>
-        <p class="pov-feedback" id="pov-feedback" aria-live="polite">SELECT A CHARACTER</p>
       </div>
     </section>
 
+    <!-- CHARACTER INTRO -->
     <section id="intro-screen" class="screen">
       <div class="intro-content">
         <button class="back-button" data-back="pov-screen" type="button">← CHOOSE ANOTHER POV</button>
-
-        <p class="hero-kicker" id="intro-eyebrow">YOUR STORY BEGINS</p>
-        <h2 class="intro-name" id="intro-name">Yusuf</h2>
-        <p class="intro-role" id="intro-role">HIS PERSPECTIVE</p>
-
-        <div class="intro-divider"><span>✦</span></div>
-
+        <p class="hero-kicker">YOUR STORY BEGINS</p>
+        <h2 class="intro-name" id="intro-name"></h2>
+        <p class="intro-role" id="intro-role"></p>
+        <div class="intro-divider">✦</div>
         <p class="intro-quote" id="intro-quote"></p>
         <p class="intro-description" id="intro-description"></p>
-
-        <div class="intro-details">
-          <div><span>AGE</span><strong id="intro-age">23</strong></div>
-          <div><span>SETTING</span><strong>NEW YEAR'S EVE</strong></div>
-          <div><span>TIME</span><strong>11:59 PM</strong></div>
-        </div>
-
         <button id="enter-story-button" class="primary-button intro-button" type="button">
-          <span>ENTER THIS STORY</span><span class="button-arrow">→</span>
+          <span>ENTER THIS STORY</span><span>→</span>
         </button>
-
-        <p class="intro-note" id="intro-note" aria-live="polite"></p>
       </div>
     </section>
 
+    <!-- STORY -->
+    <section id="story-screen" class="screen">
+      <div class="story-shell">
+        <header class="story-header">
+          <button id="story-menu-button" class="text-button" type="button">← MENU</button>
+          <div class="story-brand">NEW YEAR <span>ROMANCE</span></div>
+          <div id="story-chapter" class="chapter-label">CHAPTER 01</div>
+        </header>
+
+        <div class="story-meta">
+          <span id="story-pov">YUSUF'S STORY</span>
+          <span id="story-location">THE TOWN SQUARE</span>
+        </div>
+
+        <div class="story-card">
+          <div class="scene-ornament">✦</div>
+          <p id="scene-time" class="scene-time">DECEMBER 31 · 11:30 PM</p>
+          <h2 id="scene-title" class="scene-title"></h2>
+
+          <div class="dialogue-box">
+            <p id="speaker-name" class="speaker-name"></p>
+            <p id="dialogue-text" class="dialogue-text"></p>
+          </div>
+
+          <p id="narration-text" class="narration-text"></p>
+
+          <div id="choice-area" class="choice-area"></div>
+          <p id="story-feedback" class="story-feedback" aria-live="polite"></p>
+        </div>
+
+        <footer class="story-footer">
+          <div class="stat-item">
+            <div class="stat-heading"><span>TRUST</span><strong id="trust-value">50</strong></div>
+            <div class="stat-track"><div id="trust-bar" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-heading"><span>HONESTY</span><strong id="honesty-value">50</strong></div>
+            <div class="stat-track"><div id="honesty-bar" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-heading"><span>AFFECTION</span><strong id="affection-value">50</strong></div>
+            <div class="stat-track"><div id="affection-bar" class="stat-fill"></div></div>
+          </div>
+        </footer>
+
+        <div class="save-indicator" id="save-indicator">PROGRESS SAVED LOCALLY</div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
     <div id="about-modal" class="modal" aria-hidden="true">
       <div class="modal-card">
-        <button id="close-about" class="modal-close" type="button" aria-label="Close">×</button>
+        <button id="close-about" class="modal-close" type="button">×</button>
         <p class="hero-kicker">THE STORY</p>
         <h2>New Year <span>Romance</span></h2>
         <p>Four years ago, Yusuf left without saying goodbye. Now, on New Year's Eve, fate brings him and Sall together again.</p>
@@ -134,6 +167,7 @@
         <p class="modal-signature">Some stories deserve another chance.</p>
       </div>
     </div>
+
   </main>
 
   <script src="js/main.js"></script>
