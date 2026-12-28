@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Year Romance — 3D World</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #090507;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    #game {
+      position: fixed;
+      inset: 0;
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #090507;
+      z-index: 10;
+      text-align: center;
+      padding: 24px;
+    }
+
+    #loading.hidden {
+      display: none;
+    }
+
+    #hud {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 2;
+      background: #160d12dd;
+      padding: 14px 18px;
+      border: 1px solid #8c5365;
+      border-radius: 12px;
+    }
+
+    #hud small {
+      color: #d6a9b8;
+    }
+
+    #controls {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 2;
+      color: #fff;
+      background: #160d12cc;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    #error {
+      color: #ffaaaa;
+      white-space: pre-wrap;
+      max-width: 600px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="game"></div>
+
+  <div id="loading">
+    <div>
+      <h2>NEW YEAR ROMANCE</h2>
+      <p id="loading-text">Memuat dunia dan karakter...</p>
+      <p id="error"></p>
+    </div>
+  </div>
+
+  <div id="hud">
+    <strong>NEW YEAR ROMANCE</strong><br>
+    <small id="pov-label">POV: Yusuf</small>
+  </div>
+
+  <div id="controls">
+    WASD / Arrow Keys: Bergerak<br>
+    SHIFT: Berlari
+  </div>
+
+  <script type="module">
+    import * as THREE from
+      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+    import { CharacterController } from
+      "./js/character-controller.js";
+
+    const container = document.getElementById("game");
+    const loading = document.getElementById("loading");
+    const loadingText = document.getElementById("loading-text");
+    const errorBox = document.getElementById("error");
+
+    const params = new URLSearchParams(location.search);
+    const requestedPOV = params.get("pov") || "yusuf";
+    const pov = requestedPOV.toLowerCase() === "sall"
+      ? "sall"
+      : "yusuf";
+
+    document.getElementById("pov-label").textContent =
+      "POV: " + (pov === "yusuf" ? "Yusuf" : "Sall");
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x100b19);
+    scene.fog = new THREE.Fog(0x100b19, 15, 65);
+
+    const camera = new THREE.PerspectiveCamera(
+      60,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      200
+    );
+
+    camera.position.set(0, 4, 7);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true
+    });
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, 1.5)
+    );
+
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    container.appendChild(renderer.domElement);
+
+    // LIGHTING
+    scene.add(new THREE.HemisphereLight(
+      0xb8c5ff,
+      0x30202a,
+      2
+    ));
+
+    const moonLight = new THREE.DirectionalLight(
+      0xffd9c0,
+      2
+    );
+
+    moonLight.position.set(-5, 10, 5);
+    moonLight.castShadow = true;
+    scene.add(moonLight);
+
+    // GROUND
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(200, 200),
+      new THREE.MeshStandardMaterial({
+        color: 0x29232d,
+        roughness: 0.9
+      })
+    );
+
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // GRID
+    const grid = new THREE.GridHelper(
+      100,
+      50,
+      0x76516b,
+      0x403447
+    );
+
+    grid.position.y = 0.015;
+    scene.add(grid);
+
+    // SIMPLE ENVIRONMENT LIGHTS
+    for (let i = 0; i < 30; i++) {
+      const light = new THREE.PointLight(
+        0xffbb83,
+        1.2,
+        7
+      );
+
+      const angle = (i / 30) * Math.PI * 2;
+
+      light.position.set(
+        Math.cos(angle) * 9,
+        2,
+        Math.sin(angle) * 9
+      );
+
+      scene.add(light);
+
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 8, 8),
+        new THREE.MeshBasicMaterial({
+          color: 0xffd2a0
+        })
+      );
+
+      bulb.position.copy(light.position);
+      scene.add(bulb);
+    }
+
+    // CHARACTER CONTROLLER
+    const controller = new CharacterController(
+      scene,
+      camera
+    );
+
+    async function startGame() {
+      try {
+        loadingText.textContent = "Memuat Yusuf dan Sall...";
+
+        await controller.loadCharacters();
+
+        controller.setPOV(pov);
+
+        loadingText.textContent = "Dunia berhasil dimuat!";
+
+        setTimeout(() => {
+          loading.classList.add("hidden");
+        }, 500);
+
+        animate();
+
+      } catch (error) {
+        console.error(error);
+
+        errorBox.textContent =
+          "Gagal memuat karakter.\n" +
+          "Periksa lokasi file GLB dan nama file.\n" +
+          error.message;
+
+        loadingText.textContent = "Terjadi kesalahan.";
+      }
+    }
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = Math.min(clock.getDelta(), 0.05);
+
+      controller.update(delta);
+
+      renderer.render(scene, camera);
+    }
+
+    // RESIZE
+    window.addEventListener("resize", () => {
+      camera.aspect =
+        window.innerWidth / window.innerHeight;
+
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+      );
+    });
+
+    startGame();
+  </script>
+
+</body>
+</html>
