@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Year Romance - Character Test</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #111018;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    #viewer {
+      position: fixed;
+      inset: 0;
+    }
+
+    #panel {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 5;
+      width: min(340px, calc(100% - 32px));
+      padding: 18px;
+      border: 1px solid #ffffff25;
+      border-radius: 14px;
+      background: #17151de8;
+      backdrop-filter: blur(12px);
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+    }
+
+    p {
+      color: #c5bfcc;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .character {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #ffffff20;
+    }
+
+    .character strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 4px 0;
+      border: 1px solid #ffffff30;
+      border-radius: 7px;
+      background: #292532;
+      color: white;
+    }
+
+    button { cursor: pointer; }
+    button:hover { background: #44384d; }
+
+    #status {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 7px;
+      background: #292532;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    #help {
+      position: fixed;
+      right: 15px;
+      bottom: 15px;
+      z-index: 4;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #17151de8;
+      color: #ddd;
+      font-size: 12px;
+    }
+
+    @media(max-width: 600px) {
+      #panel {
+        top: 8px;
+        left: 8px;
+        padding: 12px;
+        width: 245px;
+        max-height: 75vh;
+        overflow-y: auto;
+      }
+      h2 { font-size: 16px; }
+      #help { font-size: 10px; }
+    }
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <div id="viewer"></div>
+
+  <div id="panel">
+    <h2>Character Laboratory</h2>
+    <p>New Year Romance — 3D Character Test</p>
+
+    <div class="character">
+      <strong>Yusuf</strong>
+      <select id="yusufAnimation">
+        <option value="-1">Pilih animasi Yusuf</option>
+      </select>
+    </div>
+
+    <div class="character">
+      <strong>Sall</strong>
+      <select id="sallAnimation">
+        <option value="-1">Pilih animasi Sall</option>
+      </select>
+    </div>
+
+    <div class="character">
+      <button id="resetCamera">Reset Camera</button>
+      <button id="toggleAnimation">Pause Animations</button>
+    </div>
+
+    <div id="status">Memulai 3D viewer...</div>
+  </div>
+
+  <div id="help">
+    Mouse: putar kamera · Scroll: zoom · Drag: geser
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const viewer = document.getElementById("viewer");
+    const status = document.getElementById("status");
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x171522);
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+
+    camera.position.set(0, 2.4, 7);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: "high-performance"
+    });
+
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, 2)
+    );
+
+    renderer.setSize(
+      window.innerWidth,
+      window.innerHeight
+    );
+
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1;
+
+    viewer.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1, 0);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI * 0.85;
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x343044, 2));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3);
+    keyLight.position.set(4, 8, 5);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x9c9aff, 1.5);
+    fillLight.position.set(-5, 4, -3);
+    scene.add(fillLight);
+
+    // Ground
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({
+        color: 0x292735,
+        roughness: 0.9
+      })
+    );
+
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.02;
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(30, 30, 0x777080, 0x454151);
+    grid.position.y = 0.005;
+    scene.add(grid);
+
+    const loader = new GLTFLoader();
+    const clock = new THREE.Clock();
+
+    const characters = {};
+    const mixers = [];
+
+    let animationsPaused = false;
+
+    function updateStatus() {
+      const lines = [];
+
+      for (const name of ["Yusuf", "Sall"]) {
+        const character = characters[name];
+
+        if (!character) {
+          lines.push(name + ": Belum dimuat");
+          continue;
+        }
+
+        lines.push(
+          name + ": Berhasil dimuat",
+          "Tinggi model: " + character.height.toFixed(2) + " unit",
+          "Skinned mesh: " + character.skinnedMeshes,
+          "Skeleton: " + (character.hasSkeleton ? "Ada" : "Tidak ada"),
+          "Animasi: " + character.clips.length
+        );
+      }
+
+      status.textContent = lines.join("\n");
+    }
+
+    function loadCharacter(name, path, x, targetHeight, selectId) {
+      loader.load(
+        path,
+
+        (gltf) => {
+          const model = gltf.scene;
+
+          // Calculate original dimensions
+          let box = new THREE.Box3().setFromObject(model);
+          const originalSize = box.getSize(new THREE.Vector3());
+
+          if (originalSize.y <= 0) {
+            status.textContent = name + ": Ukuran model tidak valid.";
+            return;
+          }
+
+          // Normalize character height
+          const scale = targetHeight / originalSize.y;
+          model.scale.multiplyScalar(scale);
+
+          box.setFromObject(model);
+
+          // Put feet on the ground
+          model.position.y -= box.min.y;
+          model.position.x = x;
+
+          scene.add(model);
+
+          const skinnedMeshes = [];
+          model.traverse((object) => {
+            if (object.isSkinnedMesh) {
+              skinnedMeshes.push(object);
+            }
+          });
+
+          let mixer = null;
+
+          if (gltf.animations.length > 0) {
+            mixer = new THREE.AnimationMixer(model);
+            mixers.push(mixer);
+          }
+
+          characters[name] = {
+            model,
+            mixer,
+            clips: gltf.animations,
+            height: box.getSize(new THREE.Vector3()).y,
+            skinnedMeshes: skinnedMeshes.length,
+            hasSkeleton: skinnedMeshes.length > 0
+          };
+
+          // Populate animation selector
+          const select = document.getElementById(selectId);
+
+          select.innerHTML = "";
+
+          if (gltf.animations.length === 0) {
+            select.innerHTML =
+              '<option value="-1">Tidak ada animasi</option>';
+          } else {
+            gltf.animations.forEach((clip, index) => {
+              const option = document.createElement("option");
+              option.value = index;
+              option.textContent = clip.name || "Animation " + (index + 1);
+              select.appendChild(option);
+            });
+
+            select.value = "0";
+            playAnimation(name, 0);
+          }
+
+          updateStatus();
+        },
+
+        (progress) => {
+          if (progress.total > 0) {
+            status.textContent =
+              "Memuat " + name + ": " +
+              Math.round(progress.loaded / progress.total * 100) + "%";
+          }
+        },
+
+        (error) => {
+          console.error(name + " load error:", error);
+          status.textContent =
+            name + " gagal dimuat.\nPeriksa lokasi dan nama file GLB.";
+        }
+      );
+    }
+
+    function playAnimation(name, index) {
+      const character = characters[name];
+
+      if (!character || !character.mixer) return;
+
+      character.mixer.stopAllAction();
+
+      const clip = character.clips[index];
+
+      if (clip) {
+        character.mixer.clipAction(clip).reset().play();
+      }
+    }
+
+    document.getElementById("yusufAnimation").addEventListener(
+      "change",
+      (event) => playAnimation("Yusuf", Number(event.target.value))
+    );
+
+    document.getElementById("sallAnimation").addEventListener(
+      "change",
+      (event) => playAnimation("Sall", Number(event.target.value))
+    );
+
+    document.getElementById("toggleAnimation").addEventListener(
+      "click",
+      (event) => {
+        animationsPaused = !animationsPaused;
+        event.target.textContent = animationsPaused
+          ? "Play Animations"
+          : "Pause Animations";
+      }
+    );
+
+    document.getElementById("resetCamera").addEventListener(
+      "click",
+      () => {
+        camera.position.set(0, 2.4, 7);
+        controls.target.set(0, 1, 0);
+        controls.update();
+      }
+    );
+
+    // Load characters
+    loadCharacter(
+      "Yusuf",
+      "assets/characters/yusuf.glb",
+      -1.1,
+      1.8,
+      "yusufAnimation"
+    );
+
+    loadCharacter(
+      "Sall",
+      "assets/characters/sall.glb",
+      1.1,
+      1.65,
+      "sallAnimation"
+    );
+
+    // Render loop
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = clock.getDelta();
+
+      if (!animationsPaused) {
+        mixers.forEach((mixer) => mixer.update(delta));
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+      );
+    });
+  </script>
+</body>
+</html>
