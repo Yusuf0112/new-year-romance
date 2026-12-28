@@ -1,32 +1,235 @@
+
+:root {
+  --bg: #090507;
+  --wine: #35101e;
+  --wine-light: #6d263e;
+  --gold: #d8b477;
+  --cream: #f5e8dc;
+  --muted: #b7a2a9;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "DM Sans", sans-serif;
+}
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  min-height: 100%;
+  background: var(--bg);
+}
+
 body {
   min-height: 100vh;
-  background: #090507;
-  color: #f5e8dc;
-  font-family: Georgia, serif;
-  display: flex;
-  justify-content: center;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--font-body);
+}
+
+button {
+  font: inherit;
+}
+
+.background-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(109, 38, 62, 0.27),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 15% 90%,
+      rgba(216, 180, 119, 0.08),
+      transparent 50%
+    );
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.12;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
+}
+
+.app-shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+}
+
+.boot-screen,
+.screen {
+  width: 100%;
+  min-height: 80vh;
+  display: none;
   align-items: center;
+  justify-content: center;
   text-align: center;
 }
 
-#app {
-  padding: 30px;
+.boot-screen.active,
+.screen.active {
+  display: flex;
+}
+
+.boot-content,
+.home-content,
+.error-content {
+  width: min(100%, 720px);
+  animation: fade-in 1s ease both;
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  line-height: 1.8;
 }
 
 h1 {
-  color: #d8b477;
-  font-size: clamp(2rem, 7vw, 4rem);
-  letter-spacing: 3px;
-  margin-bottom: 16px;
+  margin: 24px 0;
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(54px, 10vw, 100px);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -2px;
 }
 
-p {
-  color: #c5aeb5;
-  font-size: 1rem;
+h1 span {
+  color: var(--gold);
+  font-style: italic;
+}
+
+.home-description {
+  max-width: 390px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.foundation-status {
+  margin-top: 48px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #83c99b;
+  box-shadow: 0 0 12px rgba(131, 201, 155, 0.6);
+}
+
+.loading-line {
+  width: 180px;
+  height: 1px;
+  margin: 36px auto 18px;
+  overflow: hidden;
+  background: rgba(216, 180, 119, 0.2);
+}
+
+.loading-progress {
+  width: 40%;
+  height: 100%;
+  background: var(--gold);
+  animation: loading 1.2s ease-in-out infinite;
+}
+
+#boot-status,
+#error-message {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.error-content h2 {
+  margin: 25px 0 12px;
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 400;
+}
+
+#error-message {
+  line-height: 1.8;
+}
+
+#reload-button {
+  margin-top: 30px;
+  padding: 13px 28px;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: 0.3s ease;
+}
+
+#reload-button:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+@keyframes loading {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(280%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    padding: 20px;
+  }
+
+  .eyebrow {
+    font-size: 9px;
+    letter-spacing: 3px;
+  }
+
+  h1 {
+    font-size: clamp(52px, 15vw, 76px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
