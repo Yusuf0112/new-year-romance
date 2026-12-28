@@ -219,7 +219,51 @@
       camera
     );
 
-    async function startGame() {
+    
+async function startGame() {
+  try {
+    loadingText.textContent = "1/4 — JavaScript aktif...";
+    errorBox.textContent = "";
+
+    console.log("[NYR] startGame berjalan");
+
+    loadingText.textContent = "2/4 — Memuat karakter...";
+
+    const timeout = new Promise((_, reject) => {
+      setTimeout(() => {
+        reject(new Error("Loading karakter melewati batas 20 detik."));
+      }, 20000);
+    });
+
+    await Promise.race([
+      controller.loadCharacters(),
+      timeout
+    ]);
+
+    console.log("[NYR] Semua karakter berhasil dimuat");
+
+    loadingText.textContent = "3/4 — Memilih POV...";
+
+    controller.setPOV(pov);
+
+    loadingText.textContent = "4/4 — Menyiapkan dunia...";
+
+    setTimeout(() => {
+      loading.classList.add("hidden");
+    }, 500);
+
+    animate();
+
+  } catch (error) {
+    console.error("[NYR ERROR]", error);
+
+    loadingText.textContent = "Loading gagal.";
+
+    errorBox.textContent =
+      error.name + ": " + error.message;
+  }
+}
+
       try {
         loadingText.textContent = "Memuat Yusuf dan Sall...";
 
